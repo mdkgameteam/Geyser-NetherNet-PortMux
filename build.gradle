@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+group = 'xyz.mdkgameteam'
+version = '2.0.1'
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://repo.papermc.io/repository/maven-public/'
+        content { includeGroup 'com.velocitypowered' }
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+dependencies {
+    compileOnly 'com.velocitypowered:velocity-api:4.3.2-20261124.095530-6'
+    compileOnly 'io.netty:netty-handler:4.2.21.Final'
+    compileOnly 'io.netty:netty-codec-haproxy:4.2.21.Final'
+    testImplementation 'io.netty:netty-handler:4.2.21.Final'
+    testImplementation 'io.netty:netty-codec-haproxy:4.2.21.Final'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+jar {
+    from('LICENSE')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'io.netty.leakDetection.level', 'paranoid'
+}

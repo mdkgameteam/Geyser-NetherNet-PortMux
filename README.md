@@ -1,128 +1,77 @@
-# Geyser-NetherNet-PortMux (MDKPortMux)
+# MDKPortMux for Velocity
 
-[![Status: Beta](https://img.shields.io/badge/Status-Beta%20(Boredom%20Project%20xd)-yellow.svg)](#)
-[![Minecraft Bedrock](https://img.shields.io/badge/Minecraft%20Bedrock-1.21.60%2B%20(26.60)-green.svg)](https://geysermc.org)
-[![Minecraft Java](https://img.shields.io/badge/Minecraft%20Java-Paper%20%2F%20Purpur%20%2F%20Spigot-blue.svg)](https://papermc.io)
-[![Protocol](https://img.shields.io/badge/NetherNet-Built--in%20Signaling-orange.svg)](https://github.com/GeyserMC/Geyser)
-[![Dual Stack](https://img.shields.io/badge/Network-IPv4%20%26%20IPv6-purple.svg)](#)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20MDK-F16061.svg?logo=ko-fi&logoColor=white)](https://ko-fi.com/mdkgameteam)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[简体中文](README.zh-CN.md) · [Download the Velocity plugin](releases/MDKPortMux-Velocity-2.0.1.jar)
 
-> ⚠️ **Nota / Warning:** Este plugin está actualmente en **fase BETA**. Lo creamos en un rato libre porque estábamos aburridos y queríamos jugar con nuestros amigos usando el mismo puerto sin tener que bancarnos el rollo de NetherNet y las caídas de Warden xd. ¡Funciona de 10, pero úsalo bajo tu propio criterio y cualquier feedback o issue es bienvenido!
-> 
-> *(This plugin is currently in **BETA**. We coded it because we were bored and just wanted to play with friends using the same port without dealing with NetherNet / Warden issues xd. Works great, feedback and PRs are welcome!)*
+MDKPortMux shares Velocity's existing TCP listener with Geyser's built-in NetherNet HTTP signaling. It detects plaintext HTTP before Velocity's Minecraft decoders and relays the TCP stream to Geyser. Java clients use Velocity's native pipeline. WebRTC UDP goes directly to Geyser. The plugin requires no Warden, NXS, or external signaling or relay service.
 
-> **MDKPortMux** es un plugin ligero para **Paper / Purpur / Spigot** que permite utilizar **el mismo puerto** para Minecraft Java y Minecraft Bedrock con el nuevo protocolo **NetherNet (1.21.60+)**, de forma **100% autónoma, sin Warden ni intermediarios externos** y con soporte completo **Dual-Stack (IPv4 / IPv6)**.
+## Deploy
 
----
+1. Run Velocity on Java 25 and install Geyser-Velocity.
+2. Copy `MDKPortMux-Velocity-2.0.1.jar` to Velocity's `plugins/` directory.
+3. Keep Velocity's existing TCP listener. The example below uses Velocity's standard port 25565 and Geyser's standard port 19132. Set `haproxy-protocol = false` in `velocity.toml` for direct clients and ordinary NAT.
+4. Merge the YAML example into `plugins/Geyser-Velocity/config.yml`, replace `play.example.com` with your public hostname or IP, and restart Velocity.
 
-## ⚡ ¿Qué problema resuelve?
+| Traffic | Public port | Service destination |
+| --- | --- | --- |
+| Java and NetherNet HTTP signaling | 25565/TCP | Velocity on 25565/TCP |
+| NetherNet WebRTC | 25565/UDP | Geyser on 19132/UDP |
+| Local signaling relay | Internal only | Geyser on 127.0.0.1:19132/TCP |
 
-A partir de **Minecraft Bedrock 1.21.60 (v26.60)**, Mojang eliminó el soporte de **RakNet**. Ahora todos los clientes Bedrock modernos utilizan **NetherNet**.
-
-NetherNet requiere un servidor de señalización HTTP sobre TCP para el apretón de manos inicial (WebRTC):
-* Si intentas usar el mismo puerto de tu servidor Java (ej: `25565` o el puerto de tu host), Geyser y Paper colisionan en el socket TCP.
-* La solución por defecto de Geyser es recurrir a **Warden (`*.wdn.gg`)**, un proxy externo de terceros que introduce latencia, caídas y límites de conexión, o forzar a los jugadores a conectarse a puertos separados para Java y Bedrock.
-
-### La Solución: `MDKPortMux`
-**MDKPortMux** se inyecta en el pipeline asíncrono de red (**Netty**) del servidor Paper:
-1. Inspecciona los primeros bytes entrantes en la conexión TCP compartida.
-2. Si detecta tráfico HTTP (`GET` / `POST` de Bedrock NetherNet), le inyecta la cabecera **HAProxy PROXY Protocol v1** (para conservar la IP real del jugador) y lo desvía internamente a Geyser (puerto `19132`).
-3. Si detecta una conexión de Minecraft Java, la entrega directamente al pipeline nativo de Paper.
-4. El tráfico de juego WebRTC corre en paralelo por UDP en ese mismo puerto sin interferencias.
-
----
-
-## 🚀 Características
-
-- ✅ **Mismo Puerto para Ambos:** Tanto jugadores de Java como de Bedrock se conectan a `tudominio.com:PUERTO`.
-- ✅ **Cero Dependencias de Terceros:** No requiere Warden ni servidores externos (`signaling.mode: builtin`).
-- ✅ **Soporte Dual-Stack:** Compatible con IPv4 nativo/túnel e IPv6 directo.
-- ✅ **Preservación de IP Real:** Pasa la IP remota del cliente a Geyser mediante HAProxy v1.
-- ✅ **Cero Lag:** Solo interviene durante el handshake inicial (menos de 1 segundo). El juego en vivo corre en UDP WebRTC nativo.
-
----
-
-## 📦 Instalación y Configuración
-
-### 1. Descargar e Instalar
-Descarga el archivo [`MDKPortMux-1.0.0.jar`](releases/MDKPortMux-1.0.0.jar) y colócalo en tu carpeta `plugins/`:
-* `plugins/MDKPortMux-1.0.0.jar`
-* `plugins/Geyser-Spigot.jar`
-* `plugins/floodgate-spigot.jar`
-
-### 2. Configurar Geyser (`plugins/Geyser-Spigot/config.yml`)
-Abre tu `config.yml` de Geyser y ajusta las siguientes secciones:
+Keep the Geyser signaling TCP port private. In this example, Java and Bedrock players connect to `play.example.com:25565`. If you use other ports, direct public TCP traffic to Velocity's existing listener and public UDP traffic to Geyser's WebRTC port.
 
 ```yaml
 bedrock:
-  # "::" para Dual-Stack (IPv4 e IPv6) o "0.0.0.0" si solo usas IPv4
-  address: "::"
-  # Puerto interno donde Geyser escucha la señalización (MDKPortMux reenvía aquí)
+  address: 0.0.0.0
   port: 19132
-  # Coloca aquí el MISMO puerto de tu servidor Java (ej: 25565 o el de tu host)
-  webrtc-port: 25565
+  webrtc-port: 19132
   transport: nethernet
   clone-remote-port: false
-
-signaling:
-  # 100% alojado en tu servidor, sin Warden
-  mode: builtin
-  # Tu dominio/IP pública y el puerto donde entran los jugadores
-  advertise-addresses:
-    - "tudominio.com:25565"
-
+  signaling:
+    mode: builtin
+    advertise-addresses: ["play.example.com:25565"]
+    stun-discovery: false
 advanced:
-  java:
-    # IMPORTANTE: debe ser false para la conexión interna directa a Paper
-    use-haproxy-protocol: false
   bedrock:
-    # IMPORTANTE: en true para recibir la IP real que MDKPortMux le entrega
-    use-haproxy-protocol: true
-    haproxy-protocol-whitelisted-ips: ["127.0.0.1", "::1"]
+    haproxy-protocol-whitelisted-ips: ["127.0.0.1"]
+    signaling-trusted-proxies: []
+    webrtc-proxy-protocol-relays: []
+    prefer-signaling-proxy-address: true
 ```
 
-### 3. Iniciar el Servidor
-Inicia tu servidor Paper. En la consola verás:
-```text
-[MDKPortMux] Multiplexor inyectado con exito en 2 canal(es) de Paper!
-[MDKPortMux] Trafico HTTP (Bedrock NetherNet) -> 127.0.0.1:19132
-[MDKPortMux] Trafico Minecraft Java -> Pipeline nativo de Paper
-[Geyser-Spigot] Built-in signaling started on http://:::19132, with NetherNet on UDP port 25565
+Set `advertise-addresses` to the public **UDP** endpoint players can reach, including its port. If you change Geyser's local signaling TCP port, update `signaling-port` in the plugin configuration as well. Keep Geyser's built-in HTTPS settings unset for this plaintext TCP route. A hostname must resolve to addresses reachable by players.
+
+## Client IP forwarding
+
+MDKPortMux sends a PROXY v1 header before the original HTTP bytes. Geyser accepts it from the configured trusted relay address. If you move Geyser to another local address or container, adjust the relay target and allowlist the source address Geyser actually sees. IP preservation starts with the TCP peer address seen by Velocity. If your TCP forwarder rewrites that address, use a trusted forwarding path that sends PROXY headers and enable Velocity's `haproxy-protocol` only on a listener reachable exclusively through that trusted forwarder. `prefer-signaling-proxy-address` tells Geyser to prefer that preserved IP for the subsequent Bedrock session.
+
+## Plugin configuration
+
+Velocity creates `plugins/mdkportmux/config.properties` at first startup.
+
+```properties
+signaling-host=127.0.0.1
+signaling-port=19132
+connect-timeout-ms=5000
+detect-timeout-ms=10000
+idle-timeout-ms=60000
 ```
 
-¡Y listo! Los jugadores de Java y Bedrock ya pueden conectarse al mismo puerto.
+The detection timeout is the deadline from TCP activation to protocol selection. The signaling idle timeout applies after routing. Restart to apply changes.
 
----
+## Uninstall
 
-## 🛠️ Compilación desde el Código Fuente
+To uninstall, stop Velocity cleanly, remove the JAR, and restart. On shutdown the plugin restores the initializer if it still owns that slot, closes pending detection and relay connections, and leaves already classified Java sessions to Velocity. Velocity uses an internal initializer hook, so rerun the smoke test on upgrades.
 
-Requisitos: Java 21+ (o Java 25 si usas Paper 26.3+).
+## Build and verify
 
-```bash
-# Compilar las clases
-javac -cp "paper.jar:plugins/*" -d bin src/main/java/xyz/mdkgameteam/portmux/*.java
-cp src/main/resources/plugin.yml bin/
+Run `./gradlew clean build` with JDK 25. The JAR is in `build/libs/`. Automated tests cover fragmented input, Java byte replay, buffer ownership, bidirectional relay and TCP half-close, upstream refusal and idle expiry, PROXY forwarding, and initializer cleanup.
 
-# Crear el JAR
-jar -cvf MDKPortMux-1.0.0.jar -C bin .
-```
+Run `python3 tests/smoke.py 127.0.0.1 25565 --check-rejected-offer` on the host or inside the container. It checks a native Java status response, two NetherNet status requests on one connection, and Geyser's rejection of an unsigned SDP offer. To verify the preserved address on Linux, add `--source 127.0.0.2` and temporarily start Velocity with `-DgeyserNetherNetLogLevel=TRACE` before `-jar`. The Geyser request log should show `127.0.0.2` as the client via the relay. Use a real Bedrock client from outside the container to verify your public UDP path and a complete join.
 
----
+### Verified versions and scope
 
-## 💖 Apoyar el proyecto / Support
+Source and live compatibility checks used [Velocity 4.3.2-SNAPSHOT build 51](https://github.com/PaperMC/Velocity/commit/183c59d78e6ba8b736c5a8f467761f744555b95d) and [Geyser 2.12.1 build 1313](https://github.com/GeyserMC/Geyser/commit/1db6e739cbd958285ab96d0f35782de767c2612e). Both IPv4 and IPv6 clients were verified against Geyser's [Cloudburst PROXY decoder](https://github.com/CloudburstMC/Network/blob/9fa29ab411571fd0b0b75ab74c7fe76ac40a8e80/transport-nethernet/src/main/java/org/cloudburstmc/netty/channel/nethernet/signaling/OptionalProxyProtocol.java) over an IPv4 loopback relay.
 
-Si este plugin te sirvió, te ahorró dolores de cabeza con NetherNet/Warden y te permitió jugar con tus amigos en el mismo puerto, ¡puedes apoyarnos invitándonos un café en **Ko-fi**!
+## License
 
-Cualquier aporte nos ayuda muchísimo a seguir manteniendo herramientas de código abierto, optimizando este plugin y produciendo nuevos eventos y series para la comunidad.
-
-[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/mdkgameteam)
-
-* **Enlace directo:** [ko-fi.com/mdkgameteam](https://ko-fi.com/mdkgameteam)
-
----
-
-## 📄 Licencia
-
-Este proyecto está bajo la licencia [MIT](LICENSE). Libre para usar, modificar y distribuir.
-Creado por **MDK Team** (mdkgameteam@gmail.com).
+[MIT](LICENSE), copyright MDK Team. The Velocity injection design references [andylizi/haproxy-detector](https://github.com/andylizi/haproxy-detector/blob/0b1b26735f81bde6dcc6b8bbac585b69aa40ee48/src/main/java/net/andylizi/haproxydetector/velocity/VelocityMain.java). The `1.0.0` JAR in `releases/` is the historical Bukkit build.

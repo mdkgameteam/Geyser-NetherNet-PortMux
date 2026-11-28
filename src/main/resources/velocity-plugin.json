@@ -1,0 +1,8 @@
+{
+  "id": "mdkportmux",
+  "name": "MDKPortMux",
+  "version": "2.0.1",
+  "description": "Shares a Velocity TCP port with local Geyser NetherNet signaling",
+  "authors": ["MDK Team"],
+  "main": "xyz.mdkgameteam.portmux.MDKPortMuxPlugin"
+}

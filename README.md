@@ -1,5 +1,6 @@
 # Geyser-NetherNet-PortMux (MDKPortMux)
 
+[![Modrinth](https://img.shields.io/badge/Modrinth-MDKPortMux-00AF5C?logo=modrinth&logoColor=white)](https://modrinth.com/plugin/mdkportmux)
 [![Version: 1.2.0](https://img.shields.io/badge/Version-1.2.0-blue.svg)](#)
 [![Status: Beta](https://img.shields.io/badge/Status-Beta%20(Boredom%20Project%20xd)-yellow.svg)](#)
 [![Minecraft Bedrock](https://img.shields.io/badge/Minecraft%20Bedrock-1.21.60%2B%20(26.x)-green.svg)](https://geysermc.org)
@@ -9,11 +10,11 @@
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20MDK-F16061.svg?logo=ko-fi&logoColor=white)](https://ko-fi.com/mdkgameteam)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+> **MDKPortMux v1.2.0** es un **Geyser NetherNet shared port plugin** ligero y **Plug & Play** para **Paper / Purpur / Spigot** diseñado para **usar un solo puerto para Java y Bedrock NetherNet** (1.21.60+ / 26.60+), sin Warden ni proxies externos. Es la **solución bind error puerto Geyser 26.60** definitiva: auto-configura `Geyser-Spigot` en `onLoad()`, soporta **HTTP + HTTPS/TLS** y mantiene **Dual-Stack (IPv4 / IPv6)**.
+
 > ⚠️ **Nota / Warning:** Este plugin está actualmente en **fase BETA**. Lo creamos en un rato libre porque estábamos aburridos y queríamos jugar con nuestros amigos usando el mismo puerto sin tener que bancarnos el rollo de NetherNet y las caídas de Warden xd. ¡Funciona de 10, pero úsalo bajo tu propio criterio y cualquier feedback o issue es bienvenido!
 >
-> *(This plugin is currently in **BETA**. We coded it because we were bored and just wanted to play with friends using the same port without dealing with NetherNet / Warden issues xd. Works great, feedback and PRs are welcome!)*
-
-> **MDKPortMux v1.2.0** es un plugin ligero **Plug & Play** para **Paper / Purpur / Spigot** que **auto-configura `Geyser-Spigot`** y permite utilizar **el mismo puerto** para Minecraft Java y Minecraft Bedrock con **NetherNet (1.21.60+ / 26.x)**, de forma **100% autónoma, sin Warden ni proxies externos**, con soporte **HTTP + HTTPS/TLS** y **Dual-Stack (IPv4 / IPv6)**.
+> *(This plugin is currently in **BETA**. A lightweight **Geyser NetherNet shared port plugin** coded because we were bored and wanted to share one port between Java and Bedrock without dealing with Warden issues xd. Feedback and PRs are welcome!)*
 
 ---
 

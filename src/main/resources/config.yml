@@ -1,0 +1,30 @@
+# MDKPortMux configuration (plug & play defaults)
+
+geyser:
+  host: "127.0.0.1"
+  # 0 = auto-match Geyser's bedrock.port (defaults to 19132, or 19133 if Java uses 19132)
+  port: 0
+  connect-timeout-ms: 3000
+
+auto-configure-geyser:
+  # Automatically configure plugins/Geyser-Spigot/config.yml to work on the same port as Java
+  enabled: true
+  # Optional: set bedrock.address to "::" (Dual-Stack IPv4+IPv6) when IPv6 is supported by the OS.
+  # Disabled by default to keep Geyser's 0.0.0.0 binding untouched.
+  dual-stack: false
+  # Optional list of public addresses (e.g. ["play.example.com:13602", "mc.example.com:25572"]).
+  # Manage easily with: /mdkportmux list | add <ip:puerto> | remove <ip:puerto|#> | clear
+  # Also reads the MDK_PUBLIC_HOST environment variable (comma-separated) if left empty.
+  # Leave empty to keep existing advertise-addresses or let Geyser STUN discovery handle it automatically.
+  advertise-addresses: []
+  # Switch java.auth-type from "online" to "floodgate" automatically if Floodgate is installed (never overwrites "offline")
+  auto-floodgate: true
+
+haproxy:
+  enabled: true
+
+detection:
+  http: true
+  tls: true
+
+debug: false

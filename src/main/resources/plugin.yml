@@ -1,6 +1,19 @@
 name: MDKPortMux
-version: 1.0.0
+version: 1.2.0
 main: xyz.mdkgameteam.portmux.MDKPortMuxPlugin
 api-version: '1.20'
+loadbefore: [Geyser-Spigot]
 author: MDK Game Team
-description: Dual-Stack TCP Multiplexer for Minecraft Java and Bedrock NetherNet
+description: Zero-config Dual-Stack TCP Multiplexer for Minecraft Java and Bedrock NetherNet (HTTP & HTTPS/TLS)
+
+commands:
+  mdkportmux:
+    description: Configure MDKPortMux and Geyser advertise-addresses
+    usage: /mdkportmux <list | add <ip:puerto> | remove <ip:puerto|#> | clear | setip <ip:puerto> | status>
+    aliases: [portmux, mdkpm]
+    permission: mdkportmux.admin
+
+permissions:
+  mdkportmux.admin:
+    description: Allows configuring MDKPortMux and Geyser advertise-addresses
+    default: op
